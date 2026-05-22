@@ -1,0 +1,293 @@
+openapi: 3.0.3
+info:
+  title: DeFlow Workflow API
+  version: 0.1.0
+  description: >
+    MVP contracts for visual workflow draft management. Authentication is
+    intentionally omitted for this phase; all calls run as a fixed local actor.
+servers:
+  - url: http://localhost:8080
+paths:
+  /healthz:
+    get:
+      summary: Health check
+      responses:
+        "200":
+          description: Backend is healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /api/workflows:
+    get:
+      summary: List workflows
+      responses:
+        "200":
+          description: Workflow list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/WorkflowSummary"
+    post:
+      summary: Create a workflow
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWorkflowRequest"
+      responses:
+        "201":
+          description: Workflow created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkflowDetail"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /api/workflows/{workflow_id}:
+    parameters:
+      - $ref: "#/components/parameters/WorkflowId"
+    get:
+      summary: Get workflow detail including draft
+      responses:
+        "200":
+          description: Workflow detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkflowDetail"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      summary: Archive a workflow
+      responses:
+        "204":
+          description: Workflow archived
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/workflows/{workflow_id}/draft:
+    parameters:
+      - $ref: "#/components/parameters/WorkflowId"
+    put:
+      summary: Save workflow draft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveDraftRequest"
+      responses:
+        "200":
+          description: Draft saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkflowDraft"
+        "409":
+          description: Revision conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  parameters:
+    WorkflowId:
+      name: workflow_id
+      in: path
+      required: true
+      schema:
+        type: string
+  responses:
+    BadRequest:
+      description: Invalid request
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+    CreateWorkflowRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          type: string
+          maxLength: 1000
+    SaveDraftRequest:
+      type: object
+      required: [revision, schema]
+      properties:
+        revision:
+          type: integer
+          minimum: 0
+        schema:
+          $ref: "#/components/schemas/WorkflowSchema"
+    WorkflowSummary:
+      type: object
+      required: [id, name, status, updated_at]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        status:
+          $ref: "#/components/schemas/WorkflowStatus"
+        updated_at:
+          type: string
+          format: date-time
+    WorkflowDetail:
+      allOf:
+        - $ref: "#/components/schemas/WorkflowSummary"
+        - type: object
+          required: [workspace_id, draft, created_at]
+          properties:
+            workspace_id:
+              type: string
+            draft:
+              $ref: "#/components/schemas/WorkflowDraft"
+            created_at:
+              type: string
+              format: date-time
+    WorkflowDraft:
+      type: object
+      required: [workflow_id, revision, schema, updated_at]
+      properties:
+        workflow_id:
+          type: string
+        revision:
+          type: integer
+        schema:
+          $ref: "#/components/schemas/WorkflowSchema"
+        validation:
+          $ref: "#/components/schemas/ValidationResult"
+        updated_at:
+          type: string
+          format: date-time
+    WorkflowSchema:
+      type: object
+      required: [nodes, edges]
+      properties:
+        nodes:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkflowNode"
+        edges:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkflowEdge"
+        viewport:
+          type: object
+          additionalProperties: true
+        variables:
+          type: object
+          additionalProperties: true
+    WorkflowNode:
+      type: object
+      required: [id, type, title, position, config]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [start, end, transform, condition, action]
+        title:
+          type: string
+        position:
+          $ref: "#/components/schemas/CanvasPosition"
+        config:
+          type: object
+          additionalProperties: true
+        inputs:
+          type: object
+          additionalProperties: true
+        outputs:
+          type: object
+          additionalProperties: true
+    WorkflowEdge:
+      type: object
+      required: [id, source_node_id, target_node_id]
+      properties:
+        id:
+          type: string
+        source_node_id:
+          type: string
+        source_port:
+          type: string
+        target_node_id:
+          type: string
+        target_port:
+          type: string
+        label:
+          type: string
+    CanvasPosition:
+      type: object
+      required: [x, y]
+      properties:
+        x:
+          type: number
+        y:
+          type: number
+    ValidationResult:
+      type: object
+      required: [valid, issues]
+      properties:
+        valid:
+          type: boolean
+        issues:
+          type: array
+          items:
+            $ref: "#/components/schemas/ValidationIssue"
+    ValidationIssue:
+      type: object
+      required: [code, message, severity]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        severity:
+          type: string
+          enum: [error, warning]
+        node_id:
+          type: string
+        edge_id:
+          type: string
+    WorkflowStatus:
+      type: string
+      enum: [draft, archived, disabled]
+    ErrorResponse:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: object
+          additionalProperties: true

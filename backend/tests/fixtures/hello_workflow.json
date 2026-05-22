@@ -1,0 +1,45 @@
+{
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "title": "Start",
+      "position": { "x": 0, "y": 0 },
+      "config": { "fields": ["message", "flag"] }
+    },
+    {
+      "id": "transform",
+      "type": "transform",
+      "title": "Transform",
+      "position": { "x": 160, "y": 0 },
+      "config": { "assignments": { "message": "$input.message" } }
+    },
+    {
+      "id": "condition",
+      "type": "condition",
+      "title": "Condition",
+      "position": { "x": 320, "y": 0 },
+      "config": { "field": "flag", "operator": "equals", "value": true }
+    },
+    {
+      "id": "action_true",
+      "type": "action",
+      "title": "Action",
+      "position": { "x": 480, "y": 0 },
+      "config": { "action": "echo", "output": "$transform.message" }
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "title": "End",
+      "position": { "x": 640, "y": 0 },
+      "config": { "outputs": { "result": "$action_true.result" } }
+    }
+  ],
+  "edges": [
+    { "id": "e1", "source_node_id": "start", "target_node_id": "transform" },
+    { "id": "e2", "source_node_id": "transform", "target_node_id": "condition" },
+    { "id": "e3", "source_node_id": "condition", "target_node_id": "action_true", "label": "true" },
+    { "id": "e4", "source_node_id": "action_true", "target_node_id": "end" }
+  ]
+}

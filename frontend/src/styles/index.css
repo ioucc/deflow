@@ -1,0 +1,461 @@
+/**
+ * Copyright (c) 2025 Bytedance Ltd. and/or its affiliates
+ * SPDX-License-Identifier: MIT
+ */
+
+:root {
+  /* Port colors */
+  --g-workflow-port-color-primary: #4d53e8;
+  --g-workflow-port-color-secondary: #9197f1;
+  --g-workflow-port-color-error: #ff0000;
+  --g-workflow-port-color-background: #ffffff;
+
+  /* Line colors */
+  --g-workflow-line-color-hidden: transparent;
+  --g-workflow-line-color-default: #4d53e8;
+  --g-workflow-line-color-drawing: #5dd6e3;
+  --g-workflow-line-color-hover: #37d0ff;
+  --g-workflow-line-color-selected: #37d0ff;
+  --g-workflow-line-color-error: red;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+}
+
+.deflow-app {
+  width: 100%;
+  height: 100%;
+  background: #f6f8fa;
+  color: #1f2328;
+}
+
+.deflow-home {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background:
+    linear-gradient(180deg, #f8fafc 0%, #f3f6f8 48%, #eef3f5 100%);
+  color: #1f2328;
+}
+
+.deflow-home-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 28px 40px 22px;
+  background: rgba(255, 255, 255, 0.86);
+  border-bottom: 1px solid rgba(208, 215, 222, 0.78);
+  box-shadow: 0 1px 0 rgba(31, 35, 40, 0.03);
+  backdrop-filter: blur(14px);
+}
+
+.deflow-home-title {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.deflow-home-kicker {
+  color: #6f7782;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.deflow-home-header h1 {
+  margin: 0;
+  font-size: 30px;
+  line-height: 38px;
+  font-weight: 720;
+}
+
+.deflow-home-message {
+  color: #57606a;
+  font-size: 13px;
+}
+
+.deflow-home-body {
+  display: grid;
+  gap: 18px;
+  width: min(1180px, calc(100% - 64px));
+  margin: 0 auto;
+  padding: 28px 0 40px;
+}
+
+.deflow-home-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.deflow-stat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid rgba(208, 215, 222, 0.9);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 10px 26px rgba(31, 35, 40, 0.05);
+}
+
+.deflow-stat-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  border-radius: 8px;
+  background: #eef6f0;
+  color: #277345;
+}
+
+.deflow-stat:nth-child(2) .deflow-stat-icon {
+  background: #eef2ff;
+  color: #4d53e8;
+}
+
+.deflow-stat:nth-child(3) .deflow-stat-icon {
+  background: #fff5e8;
+  color: #9a6700;
+}
+
+.deflow-stat div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.deflow-stat strong {
+  overflow: hidden;
+  color: #1f2328;
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deflow-stat span:last-child {
+  color: #57606a;
+  font-size: 12px;
+}
+
+.deflow-workflow-panel {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid rgba(208, 215, 222, 0.92);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 14px 34px rgba(31, 35, 40, 0.06);
+}
+
+.deflow-workflow-panel-header,
+.deflow-workflow-row {
+  display: grid;
+  grid-template-columns: 12px minmax(180px, 1fr) 128px 220px 72px;
+  gap: 12px;
+  align-items: center;
+}
+
+.deflow-workflow-panel-header {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 18px 20px;
+  border-bottom: 1px solid rgba(208, 215, 222, 0.9);
+}
+
+.deflow-workflow-panel-header h2 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
+}
+
+.deflow-workflow-panel-header span {
+  color: #57606a;
+  font-size: 12px;
+}
+
+.deflow-workflow-row {
+  min-height: 68px;
+  padding: 0 18px;
+  border-bottom: 1px solid rgba(216, 222, 228, 0.78);
+  color: inherit;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.deflow-workflow-row:last-child {
+  border-bottom: 0;
+}
+
+.deflow-workflow-row:hover {
+  background: #f8fafc;
+  box-shadow: inset 3px 0 0 #4d53e8;
+}
+
+.deflow-workflow-row:focus-visible {
+  outline: 2px solid #4d53e8;
+  outline-offset: -2px;
+}
+
+.deflow-workflow-mark {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #34c759;
+  box-shadow: 0 0 0 4px rgba(52, 199, 89, 0.13);
+}
+
+.deflow-workflow-main {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.deflow-workflow-main strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.deflow-workflow-main small,
+.deflow-workflow-time {
+  overflow: hidden;
+  color: #57606a;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deflow-status-badge {
+  justify-self: start;
+  padding: 3px 9px;
+  border: 1px solid #d8dee4;
+  border-radius: 999px;
+  background: #f6f8fa;
+  color: #57606a;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 18px;
+}
+
+.deflow-status-badge.draft {
+  border-color: #bfdbfe;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.deflow-status-badge.disabled {
+  border-color: #fde68a;
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.deflow-row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+.deflow-open-indicator {
+  color: #8c959f;
+  opacity: 0.7;
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+}
+
+.deflow-workflow-row:hover .deflow-open-indicator {
+  opacity: 1;
+  transform: translateX(2px);
+}
+
+.deflow-empty-row {
+  padding: 42px 16px;
+  color: #57606a;
+  text-align: center;
+}
+
+.deflow-empty-state {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 52px 16px;
+  color: #57606a;
+  text-align: center;
+}
+
+.deflow-empty-state strong {
+  color: #1f2328;
+  font-size: 16px;
+}
+
+.deflow-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 8px;
+  background: #eef2ff;
+  color: #4d53e8;
+}
+
+.deflow-workspace {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.deflow-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  padding: 10px 14px;
+  background: #fff;
+  border-bottom: 1px solid #d0d7de;
+}
+
+.deflow-header-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.deflow-header-title strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deflow-header span {
+  color: #57606a;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.deflow-editor-host {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.gedit-selector-bounds-foreground {
+  cursor: move;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  outline: 1px solid var(--g-playground-selectBox-outline);
+  z-index: 33;
+  background-color: var(--g-playground-selectBox-background);
+}
+
+@keyframes blink {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.node-running {
+  border: 1px dashed rgb(78, 64, 229) !important;
+  border-radius: 8px;
+}
+
+@media (max-width: 760px) {
+  .deflow-home-header {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 18px;
+  }
+
+  .deflow-home-body {
+    width: calc(100% - 36px);
+    padding: 18px 0 28px;
+  }
+
+  .deflow-home-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .deflow-workflow-row {
+    grid-template-columns: 12px minmax(0, 1fr) 44px;
+    gap: 4px 12px;
+    padding: 12px;
+  }
+
+  .deflow-status-badge,
+  .deflow-workflow-time {
+    grid-column: 2;
+  }
+
+  .deflow-row-actions {
+    grid-column: 3;
+    grid-row: 1 / span 3;
+    align-self: center;
+  }
+
+  .deflow-open-indicator {
+    display: none;
+  }
+}
+
+.demo-editor {
+  flex-grow: 1;
+  position: relative;
+  height: 100%;
+}
+
+.demo-container {
+  position: absolute;
+  left: 0px;
+  top: 0px;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+}
+
+.demo-tools {
+  padding: 10px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.demo-tools-group > * {
+  margin-right: 8px;
+}
+
+.mouse-pad-option-icon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}

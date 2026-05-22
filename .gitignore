@@ -1,0 +1,34 @@
+# Universal
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+.idea/
+.claude
+.specify
+.agents
+# Environment and logs
+.env
+.env.*
+*.log
+
+# Go
+*.exe
+*.test
+*.out
+vendor/
+
+# Node / TypeScript
+node_modules/
+dist/
+build/
+coverage/
+
+# Local runtime data
+data/*.store.json
+data/*.store.json.tmp
+.tmp/
+
+AGENTS.md
+CLAUDE.md
